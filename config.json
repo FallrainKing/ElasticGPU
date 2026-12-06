@@ -1,0 +1,14 @@
+{
+  "allowed_gpu_uuids": [],
+  "max_seconds": 3600,
+  "max_steps": 1000,
+  "max_budget_mib": 81920,
+  "reserve_mib": 2048,
+  "max_temperature_c": 80,
+  "monitor_interval_seconds": 0.5,
+  "shared_gpu": true,
+  "memory_limit_pct": 90,
+  "external_growth_mib": 1024,
+  "utilization_jump_pct": 30,
+  "devices": {}
+}

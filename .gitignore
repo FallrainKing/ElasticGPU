@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+logs/
+runtime/
+tests/regression-results.txt
+tests/live-results.json
+tests/model-results.json
+tests/final-state.json
+tests/compute-guard-result.txt
+TEST_REPORT.txt

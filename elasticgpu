@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+PYTHON="${ELASTICGPU_PYTHON:-$ROOT/.venv/bin/python}"
+SESSION="elasticgpu"
+if [[ ! -x "$PYTHON" ]]; then
+    echo "Missing project environment: $PYTHON" >&2
+    exit 1
+fi
+command="${1:-help}"
+if (( $# )); then shift; fi
+case "$command" in
+    help|-h|--help)
+        cat <<HELP
+Usage: ./elasticgpu COMMAND [OPTIONS]
+
+  tui                  Open the terminal interface
+  server-start         Start the background service
+  server-stop          Stop the background service and its workers
+  server-restart       Restart the background service
+  server-status        Check service health
+  status, health, monitor, tasks, policies, logs
+  policy, start, stop, release, unlock
+                       Control GPUs and benchmarks
+
+For command options: ./elasticgpu COMMAND --help
+HELP
+        ;;
+    tui) exec "$PYTHON" "$ROOT/tui.py" "$@" ;;
+    server-start)
+        if tmux -L elasticgpu has-session -t "$SESSION" 2>/dev/null; then
+            echo "ElasticGPU service is already running."
+            exec "$PYTHON" "$ROOT/cli.py" health
+        fi
+        tmux -L elasticgpu new-session -d -s "$SESSION" -c "$ROOT" "exec '$PYTHON' api.py"
+        for _ in {1..20}; do
+            if "$PYTHON" "$ROOT/cli.py" health 2>/dev/null; then exit 0; fi
+            sleep 0.5
+        done
+        echo "Service failed to become healthy." >&2
+        tmux -L elasticgpu capture-pane -p -t "$SESSION" 2>/dev/null || true
+        exit 1
+        ;;
+    server-stop)
+        if ! tmux -L elasticgpu has-session -t "$SESSION" 2>/dev/null; then
+            echo "ElasticGPU service is stopped."
+            exit 0
+        fi
+        pane="$(tmux -L elasticgpu display-message -p -t "$SESSION" "#{pane_id}")"
+        tmux -L elasticgpu send-keys -t "$pane" C-c
+        for _ in {1..20}; do
+            if ! tmux -L elasticgpu has-session -t "$SESSION" 2>/dev/null; then
+                echo "ElasticGPU service stopped."
+                exit 0
+            fi
+            sleep 0.5
+        done
+        echo "Service did not stop; inspect its tmux session." >&2
+        exit 1
+        ;;
+    server-restart)
+        "$ROOT/elasticgpu" server-stop
+        exec "$ROOT/elasticgpu" server-start
+        ;;
+    server-status) exec "$PYTHON" "$ROOT/cli.py" health "$@" ;;
+    status|health|monitor|tasks|policies|policy|logs|start|stop|release|unlock)
+        exec "$PYTHON" "$ROOT/cli.py" "$command" "$@"
+        ;;
+    *)
+        echo "Unknown command: $command. Run ./elasticgpu --help." >&2
+        exit 2
+        ;;
+esac
