@@ -292,3 +292,9 @@ For remote access, use an SSH tunnel forwarding a local port to the server's `12
 When changing global configuration, handle any existing persisted policy and restart the service. Changes submitted through the per-GPU policy endpoints take effect immediately and are saved. Use `./elasticgpu policies` to confirm the values the service actually loaded.
 
 Historical samples, finished tasks, and service events use bounded in-memory records. Worker output is written to disk; manage log space according to your site's requirements for long-running deployments.
+
+## License
+
+This project is released under the [MIT License](LICENSE).
+
+Copyright (c) 2026 FallrainKing

@@ -286,3 +286,9 @@ API 前缀为 `/api/v1`，HTTP 与 WebSocket 升级请求均使用 `Authorizatio
 修改全局配置时，需要同步处理已有持久化策略并重启后台。通过每卡策略接口提交的变更立即生效并保存。先用 `./elasticgpu policies` 确认后台实际加载的值。
 
 历史采样、已结束任务和服务事件使用有界内存记录。Worker 输出保存在磁盘，长期运行时应按站点要求管理日志空间。
+
+## 开源许可
+
+本项目基于 [MIT License](../LICENSE) 开源。
+
+Copyright (c) 2026 FallrainKing
